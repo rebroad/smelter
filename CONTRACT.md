@@ -24,6 +24,7 @@ YAML, first thing in `TECHNIQUE.md`, fenced by `---`.
 ---
 id: soft-shadow-budget-webgl
 title: Keep soft shadows under a frame budget on mid range GPUs
+kind: technique
 medium: 3d-web
 tags: [three.js, shadows, performance]
 maturity: proven
@@ -43,6 +44,7 @@ assets: none
 |---|---|---|
 | `id` | yes | Must equal the folder name |
 | `title` | yes | 10 to 100 characters, states what the technique achieves, not what the project was |
+| `kind` | yes | `practice` or `technique`. See below, it decides how the skill generator uses the entry |
 | `medium` | yes | One of the enum below |
 | `tags` | yes | 1 to 8 lower kebab case strings, the stack and subject |
 | `maturity` | yes | `proven`, `promising`, or `folklore` |
@@ -53,9 +55,18 @@ assets: none
 | `licence` | yes | SPDX identifier, or `CC0-1.0`, or `none` when nothing is redistributed |
 | `assets` | yes | `none`, `bundled`, or `referenced` |
 
+### `kind`
+
+Two kinds of thing end up here, and they are consumed differently.
+
+- **`practice`** is a standard that agents do not follow by default. The value is not that the standard exists, it is the constraint that makes a model hold to it. `tools/build-skill.mjs` turns these into **binding rules** in the generated skill.
+- **`technique`** is a specific discovery, usually out of a failure. The value is the method and the numbers. These become **reach for this when** pointers in the skill, not rules, because they only apply in their conditions.
+
+If you are writing "everyone knows you should X", it is a `practice`, and the entry is worthless unless it says what an agent does instead when unprompted and what stops it. If you are writing "we hit this and here is what fixed it", it is a `technique`.
+
 ### `medium` enum
 
-`3d-web`, `3d-native`, `2d-canvas`, `shaders`, `physics`, `audio`, `video`, `ui`, `agent-craft`, `tooling`, `data-viz`
+`3d-web`, `3d-native`, `2d-canvas`, `shaders`, `physics`, `audio`, `video`, `ui`, `agent-craft`, `asset-pipeline`, `tooling`, `data-viz`
 
 Propose additions in a pull request that changes this file and `tools/validate.mjs` together.
 
@@ -121,6 +132,14 @@ Required sections:
 - **Seed prompt**: the exact prompt, in a fenced block. For a technique that came out of a diagnosis rather than a generation, this is the command or sampling procedure that reproduces the measurement instead.
 - **Environment**: tool, model, library versions that mattered, hardware if performance is claimed.
 - **Output**: what came out. Screenshot, sample, metric, log. For `maturity: proven` this must be specific enough that a stranger can tell whether their re-run matched.
+
+## Primitives
+
+`primitives/` holds pure functions lifted out of entries. They are **earned, not submitted**: when two or more entries reference the same calculation, a maintainer lifts it there with tests and the entries link to it.
+
+A primitive must depend on nothing. No engine, no renderer, no device, no library. Anything needing one of those stays as prose, because entries come from projects on different stacks and only dependency-free code crosses them.
+
+Do not include a primitive in a technique pull request. It will be asked for separately once demand exists.
 
 ## Prohibited
 

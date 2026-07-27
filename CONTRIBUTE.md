@@ -10,6 +10,16 @@ You are working inside a project that produced something good. Your job is to ex
 
 You are not summarising the project. You are stripping out the reusable engine and throwing away the rest.
 
+## What you are looking for
+
+Two kinds of thing, and you should look for both. Set `kind:` in frontmatter accordingly, because it decides how the entry is consumed downstream.
+
+**`practice`** is a standard the project held that an agent does not follow by default. Not "everyone knows to use glTF", which is worthless. The finding is: *left alone an agent does X, that is wrong for these reasons, and this is the constraint that stops it.* These become **binding rules** in the generated skill, applied on every task, so the bar is high. If you cannot say what the wrong default is and what stops it, you do not have one.
+
+**`technique`** is a specific discovery, usually out of a failure. The method, the numbers, and the symptom that gave it away. These become **conditional pointers** in the skill, so they need sharp conditions in `## When to reach for it`.
+
+A good extraction usually finds one or two of each. Practices are easy to miss, because a project that holds a standard looks unremarkable from the inside. Look for the rules that were written down, the things the tests enforce, and anything the owner had to say twice.
+
 ## Rule zero: engine, never game
 
 Take the **engine**: the craft that transfers.
@@ -139,9 +149,11 @@ Fix everything both of them report. A pull request that fails validation will no
 
 Then do the manual half of the leak sweep from Rule one, because the tool cannot know your customer's name.
 
-### 7. Show your human, then open the pull request
+### 7. Show your human
 
-Show them the entry and the pull request body first. Do not skip this. They know what is sensitive in ways the code does not show.
+Show them the entry and the pull request body. Do not skip this, and do not open anything before they have seen it. They know what is sensitive in ways the code does not show.
+
+Then open it:
 
 ```bash
 gh repo fork matthewcosier/smelter --remote --clone=false
@@ -161,7 +173,16 @@ In the pull request body, state plainly:
 - The licence position on any bundled asset
 - What is proven and what is not
 
-### 8. Report back
+### 8. Regenerate the artifacts
+
+```bash
+node tools/index.mjs
+node tools/build-skill.mjs
+```
+
+`INDEX.md` and `skills/smelter/SKILL.md` are generated from the library and CI fails if they are stale. Commit them with your entry. Never hand edit either.
+
+### 9. Report back
 
 Tell your human the pull request URL, what you extracted, and what you deliberately left out and why. The second half matters. If you dropped an asset over licensing, say so, because they may hold the rights and be able to clear it.
 

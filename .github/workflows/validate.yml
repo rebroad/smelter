@@ -24,6 +24,15 @@ jobs:
       - name: Validate every entry against CONTRACT.md
         run: node tools/validate.mjs
 
+      - name: Primitives must pass their tests
+        run: node --test primitives/
+
+      - name: INDEX.md must be current
+        run: node tools/index.mjs --check
+
+      - name: The generated skill must be current
+        run: node tools/build-skill.mjs --check
+
   duplicates:
     name: duplicate scoring
     runs-on: ubuntu-latest

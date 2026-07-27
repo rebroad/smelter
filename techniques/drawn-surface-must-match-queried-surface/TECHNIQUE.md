@@ -1,6 +1,7 @@
 ---
 id: drawn-surface-must-match-queried-surface
 title: Never let a render-time guard move ground the simulation still queries
+kind: practice
 medium: 3d-web
 tags: [rendering, terrain, collision, debugging]
 maturity: proven

@@ -1,6 +1,7 @@
 ---
 id: set-asset-quality-bar-before-agents-run
 title: State the asset quality bar before agents run, because it does not apply backwards
+kind: practice
 medium: agent-craft
 tags: [prompting, asset-pipeline, delegation, pbr, quality]
 maturity: proven

@@ -1,6 +1,7 @@
 ---
 id: zero-sentinel-clamp-in-heightfields
 title: Stop a no-feature sentinel of zero silently clamping a procedural heightfield
+kind: technique
 medium: 3d-web
 tags: [procedural-generation, terrain, noise, debugging]
 maturity: proven

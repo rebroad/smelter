@@ -1,6 +1,7 @@
 ---
 id: replace-with-folder-name
 title: State what the technique achieves, not what your project was
+kind: technique          # practice = a standard agents ignore by default | technique = a specific discovery
 medium: 3d-web
 tags: [three.js, lighting]
 maturity: promising

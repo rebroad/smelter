@@ -28,14 +28,27 @@ The test every line has to pass: *would this help someone building a completely 
 
 ## Use it
 
-### The fast way
+### Install the skill (start here)
 
-Point your agent at the library and let it pick.
+The library is compiled into a single agent skill, so you do not have to read anything.
 
+```bash
+git clone https://github.com/matthewcosier/smelter.git /tmp/smelter
+mkdir -p .claude/skills
+cp -r /tmp/smelter/skills/smelter .claude/skills/
 ```
-Read https://github.com/matthewcosier/smelter and find any technique entries
-relevant to <what you are about to build>. Apply their headstart prompts
-before you write code.
+
+Use `~/.claude/skills` instead to install it for every project. Other agents read plain markdown, so `skills/smelter/SKILL.md` works as a rules file or a paste anywhere.
+
+It is generated from the library by `tools/build-skill.mjs`, and CI fails if it drifts, so it is never stale. Entries marked `practice` land in it as **standing rules** applied on every task. Entries marked `technique` land as **conditional pointers** the agent opens only when the condition matches. That split is what keeps it small as the library grows.
+
+### Browse it
+
+[**INDEX.md**](INDEX.md) is generated from frontmatter and grouped by medium. Or search:
+
+```bash
+git clone https://github.com/matthewcosier/smelter.git
+cd smelter
 ```
 
 ### The deliberate way
@@ -63,7 +76,7 @@ grep -rl "^maturity: proven" techniques/
 
 Open the entry, skip straight to `## Headstart prompt`, copy the fenced block, paste it into your agent before you brief it on your actual task. Then read `## What we tried that failed`, which usually saves more time than the technique itself.
 
-> **This library is new and thin.** Four seed entries, extracted from one private 3D project as the first real test of the pipeline. That is day one, not a bug. See below.
+> **This library is new and thin.** Five seed entries, extracted from one private 3D project as the first real test of the pipeline. That is day one, not a bug. See below.
 
 ## Contribute in one line
 
@@ -113,6 +126,7 @@ techniques/<slug>/
 ---
 id: soft-shadow-budget-webgl
 title: Keep soft shadows under a frame budget on mid range GPUs
+kind: technique           # practice = a standard agents ignore | technique = a discovery
 medium: 3d-web
 tags: [three.js, shadows, performance]
 maturity: proven          # proven | promising | folklore
@@ -197,11 +211,16 @@ Full posture in [docs/security.md](docs/security.md). Found a problem? Open a pr
 | [`CONTRACT.md`](CONTRACT.md) | Entry schema. Authoritative, enforced by CI |
 | [`docs/extraction-rules.md`](docs/extraction-rules.md) | Where the line sits between engine and game, with worked examples |
 | [`docs/security.md`](docs/security.md) | Supply chain posture for maintainers and consumers |
+| [`INDEX.md`](INDEX.md) | Generated index, grouped by medium |
+| [`skills/smelter/`](skills/smelter/) | Generated agent skill. Install this, do not edit it |
+| [`primitives/`](primitives/) | Pure functions earned by two or more entries, with tests |
 | [`techniques/`](techniques/) | The library |
 | [`techniques/_template/`](techniques/_template/) | Starting point for a new entry |
 | [`tools/validate.mjs`](tools/validate.mjs) | Contract and safety validator, no dependencies |
 | [`tools/leakcheck.mjs`](tools/leakcheck.mjs) | Greps a finished entry for your project's own naming, no dependencies |
 | [`tools/dedupe.mjs`](tools/dedupe.mjs) | Similarity scoring against the library, no dependencies |
+| [`tools/index.mjs`](tools/index.mjs) | Regenerates `INDEX.md` |
+| [`tools/build-skill.mjs`](tools/build-skill.mjs) | Regenerates the skill |
 
 ## Frequently asked
 
@@ -215,13 +234,23 @@ Full posture in [docs/security.md](docs/security.md). Found a problem? Open a pr
 
 **Is this only for 3D?** No. `agent-craft`, `tooling`, `ui`, `audio`, `data-viz` and more are in the enum. Anywhere an agent produces output and the craft is not obvious, the technique transfers.
 
+## Why not just publish a shared engine?
+
+Because it would not survive contact with the contributors.
+
+Entries come from projects on Babylon, three.js, r3f, Unity and raw WebGPU. An engine spanning those is either lowest-common-denominator maths with no bindings, or several parallel implementations rotting at different rates. Prose crosses stacks. Code does not.
+
+Worse, it would kill contribution. Extracting prose is cheap and safe, which is why "paste one line" works. Porting your code into somebody else's architecture is a rewrite, and nobody does that twice.
+
+What does work is the narrow middle: [`primitives/`](primitives/), pure functions that depend on nothing. Those are **earned, not submitted**. When two entries reference the same calculation it graduates there with tests. Anything needing a renderer, a scene graph or a device stays prose.
+
 ## Status
 
-Early. The bones are in and the library is four entries deep.
+Early. The bones are in and the library is five entries deep.
 
 Those four came out of running the flow against one real private codebase, which is also how the tooling got its first proper beating: the leak checker's first version produced 4,657 false positives and had to be rebuilt to match on identifier shape rather than a word blocklist. The contract grew two fields it was missing. That is what a dogfood run is for.
 
-If you have built something good with an agent recently, you are three minutes and one paste away from being the reason it fills up.
+The loop is closed: extract from a real project, review, and the library recompiles itself into the skill that makes the next project better. If you have built something good with an agent recently, you are three minutes and one paste away from being the reason it fills up.
 
 ## Licence
 

@@ -1,6 +1,7 @@
 ---
 id: derive-camera-pitch-from-field-of-view
 title: Derive camera pitch from field of view so the horizon holds on every device
+kind: technique
 medium: 3d-web
 tags: [camera, framing, mobile, third-person]
 maturity: proven

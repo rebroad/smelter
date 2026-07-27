@@ -10,7 +10,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TECHNIQUES = join(ROOT, 'techniques');
 
 const MEDIA = ['3d-web', '3d-native', '2d-canvas', 'shaders', 'physics', 'audio',
-  'video', 'ui', 'agent-craft', 'tooling', 'data-viz'];
+  'video', 'ui', 'agent-craft', 'asset-pipeline', 'tooling', 'data-viz'];
+const KINDS = ['practice', 'technique'];
 const MATURITY = ['proven', 'promising', 'folklore'];
 const TOOLS = ['claude-code', 'codex', 'cursor', 'manual', 'other'];
 const ASSETS = ['none', 'bundled', 'referenced'];
@@ -28,7 +29,7 @@ const SECTIONS = [
 ];
 const EVIDENCE_SECTIONS = ['## Seed prompt', '## Environment', '## Output'];
 
-const REQUIRED_KEYS = ['id', 'title', 'medium', 'tags', 'maturity', 'source', 'licence', 'assets'];
+const REQUIRED_KEYS = ['id', 'title', 'kind', 'medium', 'tags', 'maturity', 'source', 'licence', 'assets'];
 const REQUIRED_SOURCE_KEYS = ['origin', 'tool', 'model', 'captured'];
 
 // See docs/security.md. Catches the careless case, not the determined one.
@@ -148,6 +149,7 @@ function validate(slug, structuralOnly = false) {
   if (fm.title && (fm.title.length < 10 || fm.title.length > 100)) {
     fail(slug, `title is ${fm.title.length} characters, the contract allows 10 to 100`);
   }
+  if (!KINDS.includes(fm.kind)) fail(slug, `kind "${fm.kind}" must be "practice" or "technique"`);
   if (!MEDIA.includes(fm.medium)) fail(slug, `medium "${fm.medium}" is not in the enum`);
   if (!MATURITY.includes(fm.maturity)) fail(slug, `maturity "${fm.maturity}" is not in the enum`);
   if (!ASSETS.includes(fm.assets)) fail(slug, `assets "${fm.assets}" is not in the enum`);
