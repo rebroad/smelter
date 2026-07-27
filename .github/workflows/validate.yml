@@ -1,0 +1,76 @@
+name: validate
+
+on:
+  pull_request:
+    paths: ['techniques/**', 'tools/**', 'CONTRACT.md']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  contract:
+    name: contract and safety
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate every entry against CONTRACT.md
+        run: node tools/validate.mjs
+
+  duplicates:
+    name: duplicate scoring
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Advisory only. A near duplicate is a conversation with the author,
+      # not an automatic rejection, so this job never fails the build.
+      - name: Score added entries against the library
+        id: score
+        run: |
+          set -o pipefail
+          BASE="origin/${{ github.base_ref }}"
+          ADDED=$(git diff --name-only --diff-filter=A "$BASE"...HEAD \
+                  | grep '^techniques/.*/TECHNIQUE.md$' \
+                  | cut -d/ -f2 | sort -u || true)
+
+          if [ -z "$ADDED" ]; then
+            echo "No new entries in this pull request."
+            exit 0
+          fi
+
+          { for slug in $ADDED; do
+              echo "### \`$slug\`"
+              echo '```'
+              node tools/dedupe.mjs "$slug" || true
+              echo '```'
+            done
+          } | tee report.md
+
+      - name: Comment the scores on the pull request
+        if: hashFiles('report.md') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('report.md', 'utf8').trim();
+            if (!body) return;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `**Duplicate scoring**\n\nAdvisory. Anything at or above 0.55 should probably be an edit to the existing entry rather than a new one. See \`docs/extraction-rules.md\`.\n\n${body}`,
+            });
