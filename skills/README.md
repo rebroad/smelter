@@ -4,17 +4,21 @@ Generated. Do not edit anything in here by hand, `tools/build-skill.mjs` overwri
 
 ## Install
 
-Claude Code, per project or globally:
+Clone the repository once, then copy the skill folder into the directory used by
+your agent. On Linux, for example:
 
 ```bash
-git clone https://github.com/matthewcosier/smelter.git /tmp/smelter
-mkdir -p .claude/skills
-cp -r /tmp/smelter/skills/smelter .claude/skills/
+git clone https://github.com/matthewcosier/smelter.git /var/tmp/smelter
 ```
 
-Swap `.claude/skills` for `~/.claude/skills` to install it for every project.
+| Agent | This project | All your projects |
+|---|---|---|
+| Codex | `mkdir -p .agents/skills && cp -r /var/tmp/smelter/skills/smelter .agents/skills/` | `mkdir -p ~/.agents/skills && cp -r /var/tmp/smelter/skills/smelter ~/.agents/skills/` |
+| Claude Code | `mkdir -p .claude/skills && cp -r /var/tmp/smelter/skills/smelter .claude/skills/` | `mkdir -p ~/.claude/skills && cp -r /var/tmp/smelter/skills/smelter ~/.claude/skills/` |
 
-Other agents read plain markdown, so `skills/smelter/SKILL.md` works as a rules file, a context file, or a paste. The frontmatter is the only Claude-specific part and it is harmless elsewhere.
+For other agents, use their documented skills directory or provide
+`skills/smelter/SKILL.md` as a rules or context file. The skill is plain Markdown;
+its frontmatter is compatible with Codex and is only Claude-specific metadata.
 
 There is deliberately no piped installer. `docs/security.md` bans `curl | sh` in entries, so it would be odd to ship one here.
 

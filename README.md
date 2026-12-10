@@ -30,15 +30,21 @@ The test every line has to pass: *would this help someone building a completely 
 
 ### Install the skill (start here)
 
-The library is compiled into a single agent skill, so you do not have to read anything.
+The library is compiled into a single agent skill. Install it in the directory your
+agent scans for skills:
 
 ```bash
-git clone https://github.com/matthewcosier/smelter.git /tmp/smelter
-mkdir -p .claude/skills
-cp -r /tmp/smelter/skills/smelter .claude/skills/
+git clone https://github.com/matthewcosier/smelter.git /var/tmp/smelter
 ```
 
-Use `~/.claude/skills` instead to install it for every project. Other agents read plain markdown, so `skills/smelter/SKILL.md` works as a rules file or a paste anywhere.
+| Agent | This project | All your projects |
+|---|---|---|
+| Codex | `mkdir -p .agents/skills && cp -r /var/tmp/smelter/skills/smelter .agents/skills/` | `mkdir -p ~/.agents/skills && cp -r /var/tmp/smelter/skills/smelter ~/.agents/skills/` |
+| Claude Code | `mkdir -p .claude/skills && cp -r /var/tmp/smelter/skills/smelter .claude/skills/` | `mkdir -p ~/.claude/skills && cp -r /var/tmp/smelter/skills/smelter ~/.claude/skills/` |
+
+For other agents, use their documented skills directory or provide
+`skills/smelter/SKILL.md` as a rules or context file. The skill is plain Markdown;
+its frontmatter is compatible with Codex and is only Claude-specific metadata.
 
 It is generated from the library by `tools/build-skill.mjs`, and CI fails if it drifts, so it is never stale. Entries marked `practice` land in it as **standing rules** applied on every task. Entries marked `technique` land as **conditional pointers** the agent opens only when the condition matches. That split is what keeps it small as the library grows.
 
